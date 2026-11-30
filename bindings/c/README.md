@@ -241,6 +241,7 @@ repository and the documentation site:
 
 - **Repository:** <https://github.com/wickra-lib/wickra-embed>
 - **Docs** (guides, spec reference, cookbook): <https://embed.wickra.org>
+- **C and C++ API page:** <https://embed.wickra.org/api/c>
 - **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-embed/tree/main/examples/c)
 
 Wickra Embed ships native bindings for Rust, plus a C ABI hub that any

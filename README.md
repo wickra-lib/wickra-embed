@@ -27,6 +27,8 @@
 
 **Part of the [Wickra ecosystem](#ecosystem):** the same indicator core and ten-language binding surface also power [wickra](https://github.com/wickra-lib/wickra), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-pico](https://github.com/wickra-lib/wickra-pico) and 20 more — see [the full list](https://github.com/wickra-lib).
 
+**Site:** [embed.wickra.org](https://embed.wickra.org) — install per language, API pages, benchmarks · **Core docs:** [docs.wickra.org](https://docs.wickra.org) — the indicator catalogue the products share.
+
 `wickra-embed` runs the Wickra indicator math where there is no operating system
 and no heap: microcontrollers, FPGA soft-cores, HFT co-processors. Every update
 is O(1) with a bounded worst-case latency, uses fixed-capacity buffers (no

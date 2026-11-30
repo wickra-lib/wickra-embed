@@ -3,6 +3,9 @@
 Allocation-free, `#![no_std]` streaming technical indicators — byte-for-byte
 identical to [wickra-core](https://crates.io/crates/wickra-core).
 
+**Site:** [embed.wickra.org](https://embed.wickra.org) · **Core docs:**
+[docs.wickra.org](https://docs.wickra.org) — the indicator catalogue it is a subset of.
+
 `wickra-embed-core` is the computational heart of
 [wickra-embed](https://github.com/wickra-lib/wickra-embed): a small, verified,
 no-alloc subset of the Wickra indicator catalogue (`Sma`, `Ema`, `Rsi`, `Atr`,
