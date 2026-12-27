@@ -21,13 +21,7 @@
 
 **Allocation-free, `#![no_std]` streaming indicators for bare-metal and HFT — byte-for-byte identical to [wickra-core](https://github.com/wickra-lib/wickra).**
 
-> **▶ Live demos:** the backtester compiled to WebAssembly, an equity curve building bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)**;
-> one StrategySpec side by side in Python, Rust, JS and Go — **[playground.wickra.org](https://playground.wickra.org)**;
-> all 515 indicators of the core over a real Binance feed — **[live.wickra.org](https://live.wickra.org)**. Zero backend, all of them.
-
-**Part of the [Wickra ecosystem](#ecosystem):** the same indicator core and ten-language binding surface also power [wickra](https://github.com/wickra-lib/wickra), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-pico](https://github.com/wickra-lib/wickra-pico) and 20 more — see [the full list](https://github.com/wickra-lib).
-
-**Site:** [embed.wickra.org](https://embed.wickra.org) — install per language, API pages, benchmarks · **Core docs:** [docs.wickra.org](https://docs.wickra.org) — the indicator catalogue the products share.
+The Rust and the C/C++ API and the latency table are on **[embed.wickra.org](https://embed.wickra.org)**; to see it blink an LED on a $5 board, go to [wickra-pico](https://github.com/wickra-lib/wickra-pico). What each formula means is documented with the `std` core, on [docs.wickra.org](https://docs.wickra.org).
 
 `wickra-embed` runs the Wickra indicator math where there is no operating system
 and no heap: microcontrollers, FPGA soft-cores, HFT co-processors. Every update
@@ -201,12 +195,13 @@ Run the suites with the commands in
   suite (`parity.rs`) that folds the same inputs through `wickra-core` and
   asserts identical bits. The golden fixtures in `golden/` are the anchor: the
   committed columns are what every target must reproduce.
-- **C ABI** — `examples/c` builds and runs the sample against the staticlib
-  through `ctest`; the header is regenerated with cbindgen and diffed in CI so
+- **C ABI** — `ctest` in `examples/c` runs the C and the C++ sample and
+  `golden_test.c`, which feeds all five indicators the golden inputs; the header is regenerated with cbindgen and diffed in CI so
   it cannot drift from the exported symbols.
 - **Bare metal** — the no_std core builds for `thumbv7em-none-eabihf` and
-  `thumbv6m-none-eabi`, the no-alloc guard proves no allocator symbol is linked,
-  and `examples/embedded` runs under QEMU.
+  `thumbv6m-none-eabi`, and the no-alloc guard proves no allocator symbol is
+  linked. CI builds `examples/embedded` too; running it under QEMU is a local
+  step, the runners have no `qemu-system-arm`.
 - **Fuzz** — `fuzz/` holds libFuzzer targets over the update path; CI runs each
   for a short smoke.
 
@@ -219,41 +214,25 @@ Run the suites with the commands in
 
 ## Benchmarks
 
-Per-update latency (host ns and MCU cycles) is tracked in
-[BENCHMARKS.md](BENCHMARKS.md) and [docs/LATENCY.md](docs/LATENCY.md); the
-Cortex-M cycle numbers land with the QEMU example run.
+On the host one update costs about 13 ns for `Ema` and `Roc<10>`, 14 ns for `Sma`
+at any window, 17 ns for `Rsi<14>` and 42 ns for `Atr<14>`. Cycles on a
+Cortex-M4F are not measured yet. [BENCHMARKS.md](BENCHMARKS.md) has the table and
+the method, [docs/LATENCY.md](docs/LATENCY.md) the bound on the slowest tick.
 
 ## Ecosystem
 
-Part of the [Wickra](https://github.com/wickra-lib/wickra) family — each one a
-data-driven core with a CLI and the same ten-language binding surface:
+wickra-embed sits between two repositories:
 
-- [**wickra**](https://github.com/wickra-lib/wickra) — main library (Rust core + Python / Node.js / WASM bindings + a C ABI for C / C++ / C# / Go / Java / R)
-- [**wickra-playground**](https://github.com/wickra-lib/wickra-playground) — a polyglot strategy playground: one StrategySpec live side by side in Python, Rust, JS and Go, entirely in the browser
-- [**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange) — unified market-data + execution across ten crypto exchanges
-- [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — event-driven backtester over the Wickra core
-- [**wickra-terminal**](https://github.com/wickra-lib/wickra-terminal) — the trading terminal: a TUI and a browser renderer over the stack
-- [**wickra-screener**](https://github.com/wickra-lib/wickra-screener) — parallel multi-symbol screening over 495 streaming indicators
-- [**wickra-radar**](https://github.com/wickra-lib/wickra-radar) — perp-universe alert radar: OI delta, funding flip, book imbalance, liquidation clusters, OI/price divergence
-- [**wickra-copilot**](https://github.com/wickra-lib/wickra-copilot) — local market copilot grounded in real order-book, liquidation and funding microstructure
-- [**wickra-shazam**](https://github.com/wickra-lib/wickra-shazam) — match an asset's current microstructure fingerprint against its entire history
-- [**wickra-benchmark**](https://github.com/wickra-lib/wickra-benchmark) — reproducible, golden-verified benchmark suite — recompute any (strategy, dataset, report) in ten languages and confirm it byte-for-byte
-- [**wickra-strategy-ci**](https://github.com/wickra-lib/wickra-strategy-ci) — Jest for trading strategies: golden-pin the report, catch regressions in CI, property-test against fuzzed data
-- [**wickra-verify**](https://github.com/wickra-lib/wickra-verify) — confirm or refute a claimed backtest report against its strategy and data, in ten languages
-- [**wickra-proof**](https://github.com/wickra-lib/wickra-proof) — Proof-of-Backtest: deterministic (spec, data) → report + blake3 hash, recomputable byte-for-byte in ten languages
-- [**wickra-zk**](https://github.com/wickra-lib/wickra-zk) — prove a backtest zero-knowledge — on-chain-verifiable performance without revealing the data or the strategy
-- [**wickra-impact**](https://github.com/wickra-lib/wickra-impact) — the backtester that knows you would have moved the market: agent-based fills on the real historical L2 order book
-- [**wickra-darwin**](https://github.com/wickra-lib/wickra-darwin) — evolutionary strategy search at millions of backtests per second, mutating and crossing JSON specs across the 495-indicator space
-- [**wickra-gym**](https://github.com/wickra-lib/wickra-gym) — a Gymnasium-compatible, microstructure-aware backtest environment with O(1) steps for deterministic RL rollouts
-- [**wickra-feature-store**](https://github.com/wickra-lib/wickra-feature-store) — OHLCV and microstructure streams into ML-ready feature matrices over 495 O(1) streaming indicators
-- [**wickra-genome**](https://github.com/wickra-lib/wickra-genome) — a vector database of the whole market: every asset a 495-dim live vector, for similarity search, clustering and anomaly detection
-- [**wickra-timemachine**](https://github.com/wickra-lib/wickra-timemachine) — scrub the whole market like a video — every symbol, full order book, rewound to any moment via deterministic re-fold
-- [**wickra-synth**](https://github.com/wickra-lib/wickra-synth) — deterministic synthetic market microstructure: OHLCV, order book, trades and funding from a single seed
-- [**wickra-compile**](https://github.com/wickra-lib/wickra-compile) — compile a strategy spec into a standalone deployable: a WASM module, a self-contained binary, or a `no_std` artifact
-- [**wickra-pico**](https://github.com/wickra-lib/wickra-pico) — the O(1) indicator core running bare-metal on a $5 Raspberry Pi Pico — the LED blinks on the EMA cross
+- [**wickra**](https://github.com/wickra-lib/wickra) — upstream. `wickra-core` is a
+  dev-dependency here, never a runtime one: `parity.rs` runs both on the same
+  inputs and compares the bits. An indicator you miss on the chip is one of its
+  515, waiting to be ported without an allocator.
+- [**wickra-pico**](https://github.com/wickra-lib/wickra-pico) — downstream.
+  Firmware for the Raspberry Pi Pico whose EMA cross is built from
+  `wickra-embed-core`'s `Ema`.
 
-Docs at [docs.wickra.org](https://docs.wickra.org); the marketing site and
-in-browser demo at [wickra.org](https://wickra.org).
+On a machine with an operating system, use wickra itself or one of the products
+over it, listed at [github.com/wickra-lib](https://github.com/wickra-lib).
 
 ## Contributing
 

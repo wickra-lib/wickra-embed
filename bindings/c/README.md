@@ -10,7 +10,7 @@
 
 ---
 
-**Allocation-free, `#![no_std]` streaming indicators for bare-metal and HFT — for C / C++. `cargo build -p wickra-embed-c --release` — a prebuilt shared/static library plus a generated `wickra_embed.h`, no system dependencies.**
+**Allocation-free, `#![no_std]` streaming indicators for bare-metal and HFT — for C / C++. One static library, `wickra_embed.h` and an optional `wickra_embed.hpp`; no heap, no `free`.**
 
 The **no-alloc** C ABI is the hub bare-metal C and C++ firmware links against. It
 exposes the verified [`wickra-embed-core`](https://github.com/wickra-lib/wickra-embed)
@@ -20,17 +20,18 @@ The caller owns the storage for every indicator; the library only writes into it
 
 ## Install
 
-Grab the prebuilt header + library for your platform from the
-[GitHub releases](https://github.com/wickra-lib/wickra-embed/releases) — each archive
-has `wickra_embed.h`, the C++ wrapper where the binding ships one, and the shared/static
-library — or build from source:
+A [release](https://github.com/wickra-lib/wickra-embed/releases) carries
+`wickra-embed-c-<tag>-<target>.tar.gz` for three targets, each with
+`libwickra_embed.a` and the two headers:
 
-```bash
-cargo build -p wickra-embed-c --release
-# -> target/release/libwickra_embed.{so,dylib} or wickra_embed.dll (+ import lib) + a staticlib
-```
+| Archive target | For |
+|----------------|-----|
+| `thumbv7em-none-eabihf` | Cortex-M4F / M7 firmware |
+| `thumbv6m-none-eabi` | Cortex-M0 / M0+ firmware |
+| `x86_64-unknown-linux-gnu` | trying the ABI on a Linux host |
 
-Then compile against the header and link the library.
+On macOS, on Windows or for any other core, build it as below. The library
+allocates nothing, so a linker script without a heap section is enough.
 
 ### Building from this repository (contributors)
 
@@ -228,25 +229,19 @@ if (r.ready) use(r.value);
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the C ABI itself, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
+`cargo bench` times the Rust types, not these functions: about 14 ns per
+`wickra_sma_update`'s inner update on an x86-64 host, 42 ns for the ATR. On top
+come one call, the null check and the finiteness check of the input. The table
+and the machine are in
 [BENCHMARKS.md](https://github.com/wickra-lib/wickra-embed/blob/main/BENCHMARKS.md).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-embed>
-- **Docs** (guides, spec reference, cookbook): <https://embed.wickra.org>
-- **C and C++ API page:** <https://embed.wickra.org/api/c>
-- **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-embed/tree/main/examples/c)
-
-Wickra Embed ships native bindings for Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **API page:** <https://embed.wickra.org/api/c>
+- **[docs/C_ABI.md](https://github.com/wickra-lib/wickra-embed/blob/main/docs/C_ABI.md)** — why the caller owns the storage, null-safety, every return code
+- **[docs/NO_STD.md](https://github.com/wickra-lib/wickra-embed/blob/main/docs/NO_STD.md)** — the panic handler your firmware supplies
+- **[`examples/c/`](https://github.com/wickra-lib/wickra-embed/tree/main/examples/c)** — the sample above in C and C++, and the golden test
+- **Rust firmware** needs none of this: it uses [`wickra-embed-core`](https://crates.io/crates/wickra-embed-core) directly
 
 ## Security
 
