@@ -1,17 +1,15 @@
 # Fuzzing Wickra Embed
 
-[`cargo-fuzz`](https://rust-fuzz.github.io/book/cargo-fuzz.html) harnesses for the parsing and stateful entry points of Wickra Embed. Fuzzing requires a nightly Rust toolchain; CI runs every target for 30 seconds on the family's pinned `nightly-2026-07-01`.
+wickra-embed parses nothing: numbers go in, numbers come out. The three
+[cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html) targets decode
+arbitrary bytes into a price or bar series and drive the update path with it.
 
 ## Setup
 
 ```bash
 cargo install cargo-fuzz
-rustup toolchain install nightly-2026-07-01
+rustup toolchain install nightly-2026-07-01   # the date the fuzz-smoke job of ci.yml pins
 ```
-
-The date is the family's fuzz nightly, pinned in `ci.yml`: a rolling `nightly`
-regressed with a codegen ICE unrelated to this code, so every repository moves
-the date together, on purpose.
 
 ## Targets
 
@@ -28,14 +26,12 @@ the date together, on purpose.
 cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu sma_update
 cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu ema_update
 cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu ohlc_update
-```
 
-Each run continues until a crash is found or it is interrupted. A short
-time-boxed smoke run is what CI does:
-
-```bash
+# As in CI, 30 seconds each:
 cargo +nightly-2026-07-01 fuzz run --target x86_64-unknown-linux-gnu sma_update -- -max_total_time=30
 ```
 
-The expectation for every target is that it never panics: malformed or
-adversarial input must surface as an `Err` or an in-band error, never a crash.
+The decoder keeps prices between 1e-6 and 1e12, the domain the indicators are
+defined on. Within it a target fails on a panic, on an output that is not finite,
+and on an `is_ready` that falls back to false after it was true. A panic matters
+more here than elsewhere: on a microcontroller nobody catches it.

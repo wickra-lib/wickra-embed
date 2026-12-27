@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
 
 permissions:
@@ -39,6 +40,7 @@ env:
 
 jobs:
   fmt:
+    if: ${{ !github.event.pull_request.draft }}
     name: Format
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -52,6 +54,7 @@ jobs:
       - run: cargo fmt --all -- --check
 
   clippy:
+    if: ${{ !github.event.pull_request.draft }}
     name: Clippy (host + no_std)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -70,6 +73,7 @@ jobs:
         run: cargo clippy -p wickra-embed-core --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 
   build-no_std:
+    if: ${{ !github.event.pull_request.draft }}
     name: Build no_std (${{ matrix.target }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -97,6 +101,7 @@ jobs:
         run: cargo rustc -p wickra-embed-c --no-default-features --target ${{ matrix.target }} --crate-type staticlib
 
   alloc-leak-guard:
+    if: ${{ !github.event.pull_request.draft }}
     name: No-alloc guard
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -135,6 +140,7 @@ jobs:
           echo "OK: no allocator symbols in the no-alloc core"
 
   test:
+    if: ${{ !github.event.pull_request.draft }}
     name: Test (${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -151,6 +157,7 @@ jobs:
       - run: cargo test --workspace --all-features
 
   msrv:
+    if: ${{ !github.event.pull_request.draft }}
     name: MSRV (1.86)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -169,6 +176,7 @@ jobs:
         run: cargo check -p wickra-embed-core --no-default-features --target thumbv7em-none-eabihf
 
   deny:
+    if: ${{ !github.event.pull_request.draft }}
     name: cargo-deny
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -176,11 +184,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+      - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2.1.3
         with:
           command: check advisories bans sources licenses
 
   coverage:
+    if: ${{ !github.event.pull_request.draft }}
     name: Coverage
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -193,7 +202,7 @@ jobs:
           components: llvm-tools-preview
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: cargo-llvm-cov
       # The moat lives in wickra-embed-core: the no-alloc arithmetic that must stay
@@ -214,6 +223,7 @@ jobs:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   fuzz-smoke:
+    if: ${{ !github.event.pull_request.draft }}
     name: Fuzz (smoke)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -235,7 +245,7 @@ jobs:
         with:
           workspaces: fuzz
       - name: Install cargo-fuzz
-        uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: cargo-fuzz
       - name: Fuzz sma_update (30 s)
@@ -249,6 +259,7 @@ jobs:
         working-directory: fuzz
 
   c-abi:
+    if: ${{ !github.event.pull_request.draft }}
     name: C ABI on ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -263,7 +274,7 @@ jobs:
       - uses: ./.github/actions/setup-rust
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Install cbindgen
-        uses: taiki-e/install-action@5488ac5a951645ce95062214902ac4b6bc1a1037 # v2.87.32
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: cbindgen
           # install-action ships no cbindgen and falls back to cargo-binstall. Its
@@ -292,6 +303,7 @@ jobs:
           ctest --test-dir examples/c/build -C Release --output-on-failure
 
   example-embedded:
+    if: ${{ !github.event.pull_request.draft }}
     name: Embedded example (thumbv7em)
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -317,6 +329,7 @@ jobs:
   # holds it to what it prints; the C sample runs under ctest in the c-abi
   # job and the Cortex-M one is cross-built in example-embedded.
   examples:
+    if: ${{ !github.event.pull_request.draft }}
     name: Examples
     runs-on: ubuntu-latest
     timeout-minutes: 30 # backstop against a wedged job, not a budget
@@ -340,6 +353,7 @@ jobs:
   # texts inside every published package, package READMEs that link only to
   # what travels with them.
   repo-checks:
+    if: ${{ !github.event.pull_request.draft }}
     name: Repository checks
     runs-on: ubuntu-latest
     timeout-minutes: 10 # backstop against a wedged job, not a budget
@@ -358,6 +372,7 @@ jobs:
   # lists the advisories judged and accepted; this is what makes the judgement
   # enforceable rather than documentary.
   osv:
+    if: ${{ !github.event.pull_request.draft }}
     name: osv-scanner
     runs-on: ubuntu-latest
     timeout-minutes: 20 # backstop against a wedged job, not a budget
@@ -372,7 +387,7 @@ jobs:
       # example manifests carry a path dependency that cannot be resolved
       # from a registry.
       - name: osv-scanner
-        uses: google/osv-scanner-action/osv-scanner-action@b1d267aea5211fa648d9d442fa64b90dbdcbdd36 # v2.7.0
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
         with:
           scan-args: |-
             --recursive
@@ -388,6 +403,7 @@ jobs:
   # A job-level continue-on-error would not do: the check run still concludes
   # `failure`, the commit shows red and a release gate reading check runs stops.
   links:
+    if: ${{ !github.event.pull_request.draft }}
     name: External links (non-blocking)
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -436,6 +452,15 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
+      # A draft runs no job (each carries !github.event.pull_request.draft),
+      # and a skipped required check counts as passed: auto-merge would merge a
+      # draft the moment it is marked ready, before its CI ran. So the gate
+      # fails on a draft and only the real run can turn it green.
+      - name: A draft pull request is never green
+        if: github.event.pull_request.draft
+        run: |
+          echo "::error::draft pull request: no job ran; mark it ready for review to run CI"
+          exit 1
       - name: Every required job passed
         env:
           RESULTS: ${{ toJSON(needs) }}

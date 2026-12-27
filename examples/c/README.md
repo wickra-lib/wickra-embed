@@ -17,15 +17,10 @@ From the workspace root:
 cargo build -p wickra-embed-c --release
 ```
 
-This produces, in `target/release/`:
-
-| Platform | Shared library | Link target |
-|----------|----------------|-------------|
-| Linux    | `libwickra_embed.so`     | `-lwickra_embed` |
-| macOS    | `libwickra_embed.dylib`  | `-lwickra_embed` |
-| Windows (MSVC) | `wickra_embed.dll` | `wickra_embed.dll.lib` (import lib) |
-
-A static library (`libwickra_embed.a` / `wickra_embed.lib`) is emitted alongside.
+`target/release/` then holds two forms of the library. These samples run on a
+desktop and link the shared one (`libwickra_embed.so`, `.dylib`, or
+`wickra_embed.dll` with its `.dll.lib`); firmware links the static
+`libwickra_embed.a` instead, since a microcontroller has no loader.
 
 ## Build and run the examples
 
@@ -62,8 +57,9 @@ header-only wrapper needs no extra library.
 |---------|--------------|
 | `sma_signal.c` | The crossover signal with zero heap, over the C ABI. |
 | `sma_signal.cpp` | The same signal through the header-only C++ wrapper. |
+| `golden_test.c` | A test rather than a sample: all five indicators over `golden/inputs`, compared with `golden/expected`. |
 
-For each warm bar (after the 20-input warmup) both print the price, the moving
+For each warm bar (after the 20-input warmup) both samples print the price, the moving
 average, and whether the price is `ABOVE` or `below` it — a minimal trading
 signal computed with zero allocations. The final line confirms the warm-bar
 count matches `60 - warmup`.

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The READMEs say what this repository ships.** The C binding's README promised
+  a shared library for every platform; a release carries the static library for
+  `thumbv7em`, `thumbv6m` and x86-64 Linux. CI builds the Cortex-M example but
+  does not run it.
+- **GitHub Actions updated (Dependabot #60)**, 11 updates.
+
+### Security
+
+- **`Cargo.lock` takes `serde_json` 1.0.157, `serde` 1.0.230 and
+  `pin-project-lite` 0.2.19:** `cargo deny check` failed on the advisories of
+  `serde_json` 1.0.154 (RUSTSEC-2026-0649, -0650, -0659) and on the yanked
+  `serde` 1.0.229.
+
 ## [0.1.4] - 2026-11-26
 
 A maintenance release: it follows wickra-core 2.2.0, builds on Rust 1.100 and
