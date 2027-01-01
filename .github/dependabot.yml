@@ -1,87 +1,60 @@
 version: 2
+
+# One pull request a month for the whole repository: every entry below joins the group `all`. The schedule and the
+# commit message are the group's -- GitHub refuses a commit-message or a limit in an entry of a group -- and what an
+# entry leaves out is said there by its `ignore`. An entry with a limit of 0 stays outside: security updates alone.
+multi-ecosystem-groups:
+  all:
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: "Etc/UTC"
+    commit-message:
+      prefix: "deps(all)"
+
 updates:
   # Rust host workspace (root Cargo.toml + all member crates). There are no
   # npm/pip/maven/nuget/gomod ecosystems here -- wickra-embed ships no language
   # bindings beyond the C ABI, which has no package manifest of its own.
   - package-ecosystem: cargo
     directory: "/"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(cargo)"
-    groups:
-      cargo:
-        patterns: ["*"]
 
   # The fuzz crate and the two examples are detached workspaces (their own
   # Cargo.toml, outside the root members), so the root entry never sees them.
   - package-ecosystem: cargo
     directory: "/fuzz"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 5
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(fuzz)"
-    groups:
-      fuzz:
-        patterns: ["*"]
   - package-ecosystem: cargo
     directory: "/examples/host"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 5
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(example-host)"
-    groups:
-      example-host:
-        patterns: ["*"]
   - package-ecosystem: cargo
     directory: "/examples/embedded"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 5
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(example-embedded)"
-    groups:
-      example-embedded:
-        patterns: ["*"]
 
   # GitHub Actions — keeps the SHA-pinned actions current (Dependabot reads
   # the version comment after each pinned SHA and bumps both together).
   - package-ecosystem: github-actions
     directory: "/"
-    schedule:
-      interval: monthly
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
+    multi-ecosystem-group: all
+    patterns: ["*"]
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "deps(actions)"
     # dtolnay/rust-toolchain@<channel> pins a Rust toolchain (e.g. 1.86 for the
     # MSRV job), not an action version. Dependabot misreads the channel as a
     # version and proposes non-existent Rust releases. The toolchain pins are
     # managed manually with the MSRV policy.
     ignore:
       - dependency-name: "dtolnay/rust-toolchain"
-    groups:
-      github-actions:
-        patterns: ["*"]
