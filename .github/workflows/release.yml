@@ -224,7 +224,7 @@ jobs:
           name: crate-files
           path: target/package/*.crate
       - name: Install cargo-cyclonedx
-        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: cargo-cyclonedx
       - name: Generate the CycloneDX SBOM
@@ -289,7 +289,7 @@ jobs:
       # Draft first so a partial asset upload never surfaces a half-baked
       # release; publish-release flips it live once provenance is attached.
       - name: Create / update the draft GitHub Release with assets
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
           name: wickra-embed ${{ steps.tag.outputs.tag }}
